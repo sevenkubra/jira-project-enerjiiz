@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enerjiİz | Toplu Excel Yükleme</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./js/config.js"></script>
+</head>
+<body class="bg-slate-200 text-slate-900 min-h-screen flex justify-center">
+  <div class="w-full max-w-[375px] min-h-screen bg-slate-50 shadow-lg flex flex-col">
+    <!-- Üst Başlık -->
+    <header class="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-sky-300">Enerjiİz</p>
+        <h1 class="text-base font-semibold">Toplu Excel Yükleme</h1>
+      </div>
+      <span id="roleBadge" class="text-xs px-2.5 py-1 rounded-full bg-[#0284C7] font-medium">
+        ROL
+      </span>
+    </header>
+
+    <!-- İçerik -->
+    <main class="p-4 flex-1 space-y-4">
+      <!-- Yetki / Durum Kutusu -->
+      <div id="alertBox" class="hidden rounded-lg border p-3 text-sm"></div>
+
+      <!-- Beklenen Sütun Bilgisi -->
+      <section class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Zorunlu Excel / CSV Sütunları
+        </h2>
+        <div class="overflow-x-auto">
+          <p class="text-xs font-mono text-slate-700 whitespace-nowrap">
+            subscriber_no, billing_period, resource_type, consumption_amount, total_cost_tl
+          </p>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          resource_type değerleri: ELECTRICITY, WATER, GAS
+        </p>
+      </section>
+
+      <!-- Dosya Yükleme Kartı -->
+      <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">Dosya Seçimi</h2>
+          <p class="text-xs text-slate-500 mt-0.5">.csv veya .xlsx / .xls dosyası seçin</p>
+        </div>
+
+        <label
+          for="excelInput"
+          class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#0284C7] rounded-xl p-5 text-center cursor-pointer bg-slate-50"
+        >
+          <span class="text-sm font-medium text-[#0284C7]">Dosya Seç</span>
+          <span id="selectedFileText" class="text-xs text-slate-500 mt-1">Henüz dosya seçilmedi</span>
+          <input id="excelInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
+        </label>
+
+        <button
+          id="submitUploadBtn"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-lg bg-[#0284C7] hover:bg-sky-700 text-white text-sm font-semibold transition"
+        >
+          Verileri Yükle
+        </button>
+      </section>
+
+      <!-- Satır Hataları Listesi -->
+      <section id="errorsSection" class="hidden bg-white rounded-xl border border-red-200 p-3.5 space-y-2">
+        <h3 class="text-xs font-semibold text-red-700">Hatalı Satırlar</h3>
+        <div class="overflow-x-auto">
+          <ul id="errorsList" class="text-xs text-red-700 list-disc pl-4 space-y-1"></ul>
+        </div>
+      </section>
+
+      <!-- Geliştirme / Test Rol Seçici -->
+      <section class="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+        <label for="roleSwitcher" class="block text-xs font-medium text-slate-600">
+          Test Rolü (enerjiiz_role)
+        </label>
+        <select id="roleSwitcher" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+          <option value="EXECUTIVE">EXECUTIVE</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="USER">USER</option>
+        </select>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const REQUIRED_COLUMNS = [
+      "subscriber_no",
+      "billing_period",
+      "resource_type",
+      "consumption_amount",
+      "total_cost_tl"
+    ];
+    const ALLOWED_RESOURCES = ["ELECTRICITY", "WATER", "GAS"];
+    const ALLOWED_ROLES = ["EXECUTIVE", "ADMIN"];
+
+    const excelInput = document.getElementById("excelInput");
+    const selectedFileText = document.getElementById("selectedFileText");
+    const submitUploadBtn = document.getElementById("submitUploadBtn");
+    const alertBox = document.getElementById("alertBox");
+    const roleBadge = document.getElementById("roleBadge");
+    const roleSwitcher = document.getElementById("roleSwitcher");
+    const errorsSection = document.getElementById("errorsSection");
+    const errorsList = document.getElementById("errorsList");
+
+    function showAlert(type, message) {
+      alertBox.classList.remove(
+        "hidden",
+        "bg-red-50", "border-red-300", "text-red-700",
+        "bg-emerald-50", "border-emerald-300", "text-emerald-800"
+      );
+      if (type === "error") {
+        alertBox.classList.add("bg-red-50", "border-red-300", "text-red-700");
+      } else {
+        alertBox.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-800");
+      }
+      alertBox.textContent = message;
+    }
+
+    function clearErrors() {
+      errorsList.innerHTML = "";
+      errorsSection.classList.add("hidden");
+    }
+
+    function renderErrors(errors) {
+      errorsList.innerHTML = "";
+      if (!errors || errors.length === 0) {
+        errorsSection.classList.add("hidden");
+        return;
+      }
+      errors.forEach((err) => {
+        const li = document.createElement("li");
+        li.textContent = err;
+        errorsList.appendChild(li);
+      });
+      errorsSection.classList.remove("hidden");
+    }
+
+    function getCurrentRole() {
+      return localStorage.getItem("enerjiiz_role") || "EXECUTIVE";
+    }
+
+    function syncRoleUI() {
+      const role = getCurrentRole();
+      roleBadge.textContent = role;
+      roleSwitcher.value = ["EXECUTIVE", "ADMIN", "USER"].includes(role) ? role : "EXECUTIVE";
+
+      const authorized = ALLOWED_ROLES.includes(role);
+      submitUploadBtn.disabled = !authorized;
+      submitUploadBtn.classList.toggle("opacity-50", !authorized);
+      submitUploadBtn.classList.toggle("cursor-not-allowed", !authorized);
+
+      if (!authorized) {
+        showAlert("error", "Bu ekran yalnızca yetkili yöneticiler içindir.");
+      } else {
+        alertBox.classList.add("hidden");
+      }
+    }
+
+    function parseAndValidateCsv(text) {
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      if (lines.length < 2) {
+        return { error: "CSV dosyasında başlık satırı ve en az bir veri satırı bulunmalıdır." };
+      }
+
+      const headers = lines[0].split(",").map((h) => h.trim());
+      const missingCols = REQUIRED_COLUMNS.filter((col) => !headers.includes(col));
+      if (missingCols.length > 0) {
+        return { error: `Eksik zorunlu sütunlar: ${missingCols.join(", ")}` };
+      }
+
+      const idx = Object.fromEntries(REQUIRED_COLUMNS.map((col) => [col, headers.indexOf(col)]));
+      const validRows = [];
+      const rowErrors = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",").map((c) => c.trim());
+        const subscriberNo = cols[idx.subscriber_no] || "";
+        const billingPeriod = cols[idx.billing_period] || "";
+        const resourceType = (cols[idx.resource_type] || "").toUpperCase();
+        const consumptionAmount = Number(cols[idx.consumption_amount]);
+        const totalCostTl = Number(cols[idx.total_cost_tl]);
+
+        const lineErrors = [];
+        if (!subscriberNo) lineErrors.push("subscriber_no boş olamaz");
+        if (!/^\d{4}-\d{2}$/.test(billingPeriod)) lineErrors.push("billing_period YYYY-MM formatında olmalı");
+        if (!ALLOWED_RESOURCES.includes(resourceType)) lineErrors.push("resource_type ELECTRICITY, WATER veya GAS olmalı");
+        if (Number.isNaN(consumptionAmount) || consumptionAmount < 0) lineErrors.push("consumption_amount geçersiz");
+        if (Number.isNaN(totalCostTl) || totalCostTl < 0) lineErrors.push("total_cost_tl geçersiz");
+
+        if (lineErrors.length > 0) {
+          rowErrors.push(`Satır ${i + 1}: ${lineErrors.join(", ")}`);
+        } else {
+          validRows.push({
+            subscriber_no: subscriberNo,
+            billing_period: billingPeriod,
+            resource_type: resourceType,
+            consumption_amount: consumptionAmount,
+            total_cost_tl: totalCostTl
+          });
+        }
+      }
+
+      return { validRows, rowErrors };
+    }
+
+    roleSwitcher.addEventListener("change", (e) => {
+      localStorage.setItem("enerjiiz_role", e.target.value);
+      clearErrors();
+      syncRoleUI();
+    });
+
+    excelInput.addEventListener("change", () => {
+      clearErrors();
+      alertBox.classList.add("hidden");
+      const file = excelInput.files[0];
+      if (!file) {
+        selectedFileText.textContent = "Henüz dosya seçilmedi";
+        return;
+      }
+      selectedFileText.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    });
+
+    submitUploadBtn.addEventListener("click", async () => {
+      clearErrors();
+      const role = getCurrentRole();
+      if (!ALLOWED_ROLES.includes(role)) {
+        showAlert("error", "Yetkisiz işlem: Veri yükleme yetkiniz bulunmuyor.");
+        return;
+      }
+
+      const file = excelInput.files[0];
+      if (!file) {
+        showAlert("error", "Lütfen önce bir .csv veya .xlsx / .xls dosyası seçin.");
+        return;
+      }
+
+      const lowerName = file.name.toLowerCase();
+      if (!/\.(csv|xlsx|xls)$/.test(lowerName)) {
+        showAlert("error", "Geçersiz dosya uzantısı. Yalnızca .csv, .xlsx veya .xls desteklenir.");
+        return;
+      }
+
+      if (lowerName.endsWith(".csv")) {
+        const text = await file.text();
+        const result = parseAndValidateCsv(text);
+        if (result.error) {
+          showAlert("error", result.error);
+          return;
+        }
+        renderErrors(result.rowErrors);
+        showAlert(
+          "success",
+          `${result.validRows.length} geçerli satır hazır. Hatalı satır sayısı: ${result.rowErrors.length}.`
+        );
+      } else {
+        showAlert(
+          "success",
+          `"${file.name}" dosyası seçildi. Excel (.xlsx/.xls) satır doğrulaması backend/yükleme servisi üzerinden işlenecektir.`
+        );
+      }
+    });
+
+    syncRoleUI();
+  </script>
+</body>
+</html>
