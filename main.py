@@ -1,12 +1,15 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 
-from app.routers import auth, role_check, users
+from app.routers import auth, buildings, excel, meters, role_check, users
 
 app = FastAPI(title="Enerjiİz API", version="0.1.0")
 
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(role_check.router)
+app.include_router(buildings.router)
+app.include_router(meters.router)
+app.include_router(excel.router)
 
 
 @app.get("/")
