@@ -13,3 +13,4 @@ __all__ = [
     "Invoice",
     "EntryMethod",
 ]
+from app.models.anomaly import Anomaly
