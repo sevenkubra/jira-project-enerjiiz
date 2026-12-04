@@ -27,10 +27,10 @@ async def upload_invoices_excel(
 
     content = await file.read()
     try:
-        return es.process_invoices_excel(
+        return es.import_buildings_from_excel(
             db=db,
             file_bytes=content,
-            uploaded_by=current_user.user_id,
+            
         )
     except ValueError as exc:
         raise HTTPException(
