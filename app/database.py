@@ -1,22 +1,20 @@
-"""MS SQL bağlantısı (SQLAlchemy + pyodbc)."""
-
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
 
-from app.core.config import settings
+SQLALCHEMY_DATABASE_URL = "sqlite:///./enerji.db"
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
-
-class Base(DeclarativeBase):
-    pass
-
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
 
 def get_db():
-    """Her istek için bir veritabanı oturumu açar, istek bitince kapatır."""
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
+Base.metadata.create_all(bind=engine)
