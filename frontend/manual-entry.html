@@ -1,320 +1,66 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enerjiİz | Manuel Fatura Girişi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./js/config.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            navy: "#0F172A",
-            accent: "#0284C7"
-          }
-        }
-      }
-    };
-  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel Fatura Girişi - Enerjiiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-200 text-slate-900 min-h-screen flex justify-center items-start py-4 px-2">
-  <div class="w-full max-w-[375px] min-h-[720px] bg-white shadow-xl rounded-2xl overflow-hidden flex flex-col border border-slate-300">
-    <!-- Üst Başlık -->
-    <header class="bg-[#0F172A] text-white px-4 py-3.5 flex items-center justify-between gap-2">
-      <div>
-        <p class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Enerjiİz</p>
-        <h1 class="text-base font-bold leading-tight">Manuel Fatura Girişi</h1>
-      </div>
-      <span id="roleBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#0284C7] text-white shrink-0">
-        KONTROL
-      </span>
-    </header>
-
-    <!-- Hızlı Navigasyon -->
-    <nav class="bg-slate-100 border-b border-slate-200 px-3 py-2 flex items-center justify-between text-xs gap-1.5">
-      <a href="./index.html" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 font-medium transition">
-        Giriş / Menü
-      </a>
-      <a href="./upload.html" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-200 border border-slate-200 font-medium transition">
-        Excel Yükle
-      </a>
-      <a href="./manual-entry.html" class="px-2.5 py-1.5 rounded-lg bg-[#0284C7] text-white font-semibold">
-        Manuel Giriş
-      </a>
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="bg-gray-800 text-white shadow-md p-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="font-bold text-lg">Enerjiiz</div>
+        <div class="flex flex-wrap gap-2">
+            <a href="dashboard.html" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-sm transition">Giriş/Menü</a>
+            <a href="upload.html" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-sm transition">Excel Yükle</a>
+            <a href="manual-entry.html" class="bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded text-sm transition font-medium">Manuel Giriş</a>
+        </div>
     </nav>
 
-    <!-- İçerik -->
-    <main class="p-4 flex-1 flex flex-col gap-4">
-      <!-- Yetki Uyarısı -->
-      <div id="accessBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-        Bu ekranda kayıt göndermek için <strong>EXECUTIVE</strong> veya <strong>ADMIN</strong> yetkisi gerekir.
-      </div>
+    <!-- Main Content -->
+    <main class="flex-grow p-4 md:p-6 max-w-3xl mx-auto w-full">
+        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+            <h1 class="text-xl font-bold text-gray-800 mb-6">Manuel Fatura Girişi</h1>
+            
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Abone Numarası (subscriber_no) *</label>
+                    <input type="text" placeholder="Örn: ABN-10492" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Fatura Dönemi (billing period) *</label>
+                    <input type="text" placeholder="YYYY-AA" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
 
-      <!-- Bildirim Kutusu -->
-      <div id="alertBox" class="hidden rounded-xl border p-3 text-xs font-medium whitespace-pre-line"></div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kaynak Türü (resource type) *</label>
+                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">Seçiniz</option>
+                        <option value="electricity">Elektrik</option>
+                        <option value="water">Su</option>
+                        <option value="gas">Doğalgaz</option>
+                    </select>
+                </div>
 
-      <!-- Manuel Fatura Formu -->
-      <form id="manualInvoiceForm" class="flex flex-col gap-3" novalidate>
-        <div>
-          <label for="subscriber_no" class="block text-xs font-semibold text-slate-700 mb-1">
-            Abone Numarası (subscriber_no) *
-          </label>
-          <input
-            id="subscriber_no"
-            name="subscriber_no"
-            type="text"
-            placeholder="Örn: ABN-10482"
-            required
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#0284C7]"
-          />
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tüketim (consumption amount) *</label>
+                        <input type="number" placeholder="Örn: 245.5" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Toplam Tutar (TL) *</label>
+                        <input type="number" placeholder="Örn: 1125.75" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg transition shadow">
+                        Faturayı Kaydet
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <div>
-          <label for="billing_period" class="block text-xs font-semibold text-slate-700 mb-1">
-            Fatura Dönemi (billing_period) *
-          </label>
-          <input
-            id="billing_period"
-            name="billing_period"
-            type="month"
-            required
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#0284C7]"
-          />
-        </div>
-
-        <div>
-          <label for="resource_type" class="block text-xs font-semibold text-slate-700 mb-1">
-            Kaynak Türü (resource_type) *
-          </label>
-          <select
-            id="resource_type"
-            name="resource_type"
-            required
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#0284C7]"
-          >
-            <option value="">Seçiniz</option>
-            <option value="ELECTRICITY">ELECTRICITY (Elektrik)</option>
-            <option value="WATER">WATER (Su)</option>
-            <option value="GAS">GAS (Doğalgaz)</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="consumption_amount" class="block text-xs font-semibold text-slate-700 mb-1">
-              Tüketim (consumption_amount) *
-            </label>
-            <input
-              id="consumption_amount"
-              name="consumption_amount"
-              type="number"
-              step="any"
-              min="0.01"
-              placeholder="Örn: 245.5"
-              required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#0284C7]"
-            />
-          </div>
-
-          <div>
-            <label for="total_cost_tl" class="block text-xs font-semibold text-slate-700 mb-1">
-              Toplam Tutar TL (total_cost_tl) *
-            </label>
-            <input
-              id="total_cost_tl"
-              name="total_cost_tl"
-              type="number"
-              step="0.01"
-              min="0.01"
-              placeholder="Örn: 1120.75"
-              required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#0284C7]"
-            />
-          </div>
-        </div>
-
-        <button
-          id="submitBtn"
-          type="submit"
-          class="mt-1 w-full rounded-xl bg-[#0284C7] hover:bg-sky-700 disabled:bg-slate-400 text-white font-semibold py-2.5 text-sm transition"
-        >
-          Faturayı Kaydet
-        </button>
-      </form>
-
-      <!-- Test Rolü ve Akış Kontrol Paneli -->
-      <section class="mt-auto pt-3 border-t border-slate-200 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <label for="testRoleSelect" class="text-xs font-semibold text-slate-600">
-            Test Rolü (enerjiiz_role)
-          </label>
-          <select
-            id="testRoleSelect"
-            class="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#0284C7]"
-          >
-            <option value="EXECUTIVE">EXECUTIVE</option>
-            <option value="ADMIN">ADMIN</option>
-            <option value="USER">USER</option>
-            <option value="">YOK (Çıkış)</option>
-          </select>
-        </div>
-
-        <div id="lastSubmissionCard" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700"></div>
-      </section>
     </main>
-  </div>
-
-  <script>
-    const ALLOWED_ROLES = ["EXECUTIVE", "ADMIN"];
-    const ALLOWED_RESOURCES = ["ELECTRICITY", "WATER", "GAS"];
-
-    const form = document.getElementById("manualInvoiceForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const roleBadge = document.getElementById("roleBadge");
-    const accessBanner = document.getElementById("accessBanner");
-    const alertBox = document.getElementById("alertBox");
-    const testRoleSelect = document.getElementById("testRoleSelect");
-    const lastSubmissionCard = document.getElementById("lastSubmissionCard");
-
-    function getCurrentRole() {
-      return (localStorage.getItem("enerjiiz_role") || "").trim().toUpperCase();
-    }
-
-    function showAlert(type, message) {
-      alertBox.classList.remove("hidden", "border-red-300", "bg-red-50", "text-red-800", "border-emerald-300", "bg-emerald-50", "text-emerald-800");
-      if (type === "success") {
-        alertBox.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-800");
-      } else {
-        alertBox.classList.add("border-red-300", "bg-red-50", "text-red-800");
-      }
-      alertBox.textContent = message;
-    }
-
-    function syncRoleUI() {
-      const role = getCurrentRole();
-      const hasAccess = ALLOWED_ROLES.includes(role);
-
-      roleBadge.textContent = role || "MİSAFİR";
-      testRoleSelect.value = role;
-
-      if (!hasAccess) {
-        accessBanner.classList.remove("hidden");
-        submitBtn.disabled = true;
-      } else {
-        accessBanner.classList.add("hidden");
-        submitBtn.disabled = false;
-      }
-    }
-
-    testRoleSelect.addEventListener("change", () => {
-      const chosen = testRoleSelect.value;
-      if (chosen) {
-        localStorage.setItem("enerjiiz_role", chosen);
-      } else {
-        localStorage.removeItem("enerjiiz_role");
-      }
-      syncRoleUI();
-    });
-
-    function resolveEndpoint() {
-      const cfg = window.ENERJIIZ_CONFIG || window.CONFIG || {};
-      const baseUrl = (cfg.API_BASE_URL || cfg.apiBaseUrl || "").replace(/\/+$/, "");
-      const path = cfg.MANUAL_INVOICE_ENDPOINT || cfg.manualInvoiceEndpoint || "/api/invoices/manual";
-      if (!baseUrl) return null;
-      return `${baseUrl}${path.startsWith("/") ? path : "/" + path}`;
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const role = getCurrentRole();
-
-      if (!ALLOWED_ROLES.includes(role)) {
-        showAlert("error", "Yetkisiz işlem: Yalnızca EXECUTIVE veya ADMIN rolü manuel fatura ekleyebilir.");
-        return;
-      }
-
-      const subscriberNo = document.getElementById("subscriber_no").value.trim();
-      const billingPeriod = document.getElementById("billing_period").value.trim();
-      const resourceType = document.getElementById("resource_type").value.trim().toUpperCase();
-      const consumptionRaw = document.getElementById("consumption_amount").value;
-      const costRaw = document.getElementById("total_cost_tl").value;
-
-      const errors = [];
-      if (!subscriberNo) errors.push("• Abone numarası (subscriber_no) zorunludur.");
-      if (!billingPeriod) errors.push("• Fatura dönemi (billing_period) zorunludur.");
-      if (!ALLOWED_RESOURCES.includes(resourceType)) {
-        errors.push("• Kaynak türü (resource_type) ELECTRICITY, WATER veya GAS olmalıdır.");
-      }
-
-      const consumptionAmount = Number(consumptionRaw);
-      if (consumptionRaw === "" || Number.isNaN(consumptionAmount) || consumptionAmount <= 0) {
-        errors.push("• Tüketim miktarı (consumption_amount) 0'dan büyük geçerli bir sayı olmalıdır.");
-      }
-
-      const totalCostTl = Number(costRaw);
-      if (costRaw === "" || Number.isNaN(totalCostTl) || totalCostTl <= 0) {
-        errors.push("• Toplam tutar TL (total_cost_tl) 0'dan büyük geçerli bir sayı olmalıdır.");
-      }
-
-      if (errors.length > 0) {
-        showAlert("error", "Lütfen formdaki hataları düzeltin:\n" + errors.join("\n"));
-        return;
-      }
-
-      const payload = {
-        subscriber_no: subscriberNo,
-        billing_period: billingPeriod,
-        resource_type: resourceType,
-        consumption_amount: consumptionAmount,
-        total_cost_tl: totalCostTl
-      };
-
-      const token = localStorage.getItem("enerjiiz_token") || "";
-      const endpoint = resolveEndpoint();
-
-      if (!endpoint) {
-        lastSubmissionCard.classList.remove("hidden");
-        lastSubmissionCard.innerHTML = `
-          <div class="font-semibold text-slate-800 mb-1">Yerel Doğrulama Başarılı (Önizleme)</div>
-          <pre class="overflow-x-auto text-[10px] text-slate-600">${JSON.stringify(payload, null, 2)}</pre>
-        `;
-        showAlert("success", "Form verileri doğrulandı. API adresi tanımlanmadığı için kayıt önizleme modunda hazırlandı.");
-        return;
-      }
-
-      submitBtn.disabled = true;
-      try {
-        const headers = { "Content-Type": "application/json" };
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) {
-          const errText = await res.text().catch(() => "");
-          throw new Error(errText || `Sunucu hatası (${res.status})`);
-        }
-
-        lastSubmissionCard.classList.remove("hidden");
-        lastSubmissionCard.innerHTML = `
-          <div class="font-semibold text-emerald-700 mb-1">Son Kaydedilen Fatura</div>
-          <pre class="overflow-x-auto text-[10px] text-slate-600">${JSON.stringify(payload, null, 2)}</pre>
-        `;
-        showAlert("success", "Manuel fatura kaydı başarıyla gönderildi.");
-        form.reset();
-      } catch (err) {
-        showAlert("error", `Kayıt gönderilemedi: ${err.message}`);
-      } finally {
-        syncRoleUI();
-      }
-    });
-
-    syncRoleUI();
-  </script>
 </body>
 </html>
