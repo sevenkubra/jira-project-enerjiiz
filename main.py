@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routers import anomaly, auth, buildings, excel, invoices, meters, role_check, users, kpi
 
 app = FastAPI(title="Enerjiİz API", version="0.1.0")
+from app.database import engine, Base
+Base.metadata.create_all(bind=engine)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
