@@ -3,7 +3,10 @@ from decimal import Decimal, ROUND_HALF_UP
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.models.anomaly import Anomaly
+from app.models.building import Building
 from app.models.invoice import Invoice
+from app.models.meter import Meter
+from app.services.anomaly import detect
 from app.schemas.anomaly import AnomalyCloseRequest, AnomalyResponse
 
 
@@ -37,11 +40,43 @@ def _calculate_suggested_saved_amount(db: Session, invoice: Invoice | None) -> D
 def _to_anomaly_response(db: Session, anomaly: Anomaly) -> AnomalyResponse:
     invoice = anomaly.invoice or db.get(Invoice, anomaly.invoice_id)
     suggested = _calculate_suggested_saved_amount(db, invoice)
+    meter = db.get(Meter, invoice.meter_id) if invoice else None
+    building = db.get(Building, meter.building_id) if meter else None
+
+    severity = "WARNING"
+    dev_pct = None
+    z_val = None
+    desc = "Tüketim eşik sapması tespit edildi."
+
+    if invoice and meter:
+        prev_rows = (
+            db.query(Invoice.consumption_amount)
+            .filter(Invoice.meter_id == meter.meter_id, Invoice.billing_period < invoice.billing_period)
+            .order_by(Invoice.billing_period.asc())
+            .all()
+        )
+        history = [float(r[0]) for r in prev_rows if r[0] is not None]
+        res = detect(float(invoice.consumption_amount), history)
+        if res.level in ("WARNING", "CRITICAL"):
+            severity = res.level
+        dev_pct = round(res.deviation_pct, 1) if res.deviation_pct is not None else None
+        z_val = round(res.z_score, 2) if res.z_score is not None else None
+        b_name = building.building_name if building else f"Bina #{meter.building_id}"
+        sapma_str = f"%{dev_pct:+.1f} sapma" if dev_pct is not None else "eşik aşımı"
+        desc = f"{b_name} ({meter.resource_type}) • {invoice.billing_period} dönemi: {float(invoice.consumption_amount):,.2f} ({sapma_str})"
 
     return AnomalyResponse(
         anomaly_id=anomaly.anomaly_id,
         invoice_id=anomaly.invoice_id,
         status=anomaly.status,
+        meter_no=meter.subscriber_no if meter else f"Sayaç #{invoice.meter_id if invoice else '?'}",
+        building_name=building.building_name if building else None,
+        billing_period=invoice.billing_period if invoice else None,
+        resource_type=meter.resource_type if meter else None,
+        severity=severity,
+        deviation_pct=dev_pct,
+        z_score=z_val,
+        description=desc,
         intervention_note=anomaly.intervention_note,
         saved_amount_tl=anomaly.saved_amount_tl,
         suggested_saved_amount_tl=suggested,

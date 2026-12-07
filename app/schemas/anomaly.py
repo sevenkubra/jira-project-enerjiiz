@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
@@ -19,6 +18,14 @@ class AnomalyResponse(BaseModel):
     anomaly_id: int
     invoice_id: int
     status: str
+    meter_no: str | None = None
+    building_name: str | None = None
+    billing_period: str | None = None
+    resource_type: str | None = None
+    severity: str = "WARNING"
+    deviation_pct: float | None = None
+    z_score: float | None = None
+    description: str | None = None
     intervention_note: str | None = None
     saved_amount_tl: Decimal | None = None
     suggested_saved_amount_tl: Decimal | None = None

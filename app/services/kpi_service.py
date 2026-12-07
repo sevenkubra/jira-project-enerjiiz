@@ -113,3 +113,23 @@ def get_kpis_by_resource(
         )
         for row in rows
     ]
+
+def get_kpis_by_period(db: Session) -> list[dict]:
+    rows = (
+        db.query(
+            Invoice.billing_period,
+            func.coalesce(func.sum(Invoice.consumption_amount), 0).label("total_consumption"),
+            func.coalesce(func.sum(Invoice.total_cost_tl), 0).label("total_cost_tl"),
+        )
+        .group_by(Invoice.billing_period)
+        .order_by(Invoice.billing_period.asc())
+        .all()
+    )
+    return [
+        {
+            "billing_period": r.billing_period,
+            "total_consumption": float(r.total_consumption or 0),
+            "total_cost_tl": float(r.total_cost_tl or 0),
+        }
+        for r in rows
+    ]

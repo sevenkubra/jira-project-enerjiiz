@@ -24,7 +24,7 @@ class Anomaly(Base):
         Integer, ForeignKey("Users.user_id"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, server_default=func.sysdatetime()
+        DateTime, nullable=False, server_default=func.current_timestamp()
     )
 
     invoice: Mapped["Invoice"] = relationship("Invoice")

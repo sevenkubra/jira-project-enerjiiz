@@ -6,11 +6,7 @@ from app.routers.auth import get_current_user
 from app.schemas.kpi import BuildingKpiItem, KpiOverviewResponse, ResourceKpiItem
 from app.services import kpi_service
 
-<<<<<<< HEAD
 router = APIRouter(prefix="/api/v1/kpi", tags=["KPIs"])
-=======
-router = APIRouter(prefix="/kpis", tags=["KPIs"])
->>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 
 
 @router.get("/overview", response_model=KpiOverviewResponse)
@@ -38,3 +34,10 @@ def kpis_by_resource(
     current_user: User = Depends(get_current_user),
 ):
     return kpi_service.get_kpis_by_resource(db=db, billing_period=billing_period)
+
+@router.get("/by-period")
+def kpis_by_period(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return kpi_service.get_kpis_by_period(db=db)

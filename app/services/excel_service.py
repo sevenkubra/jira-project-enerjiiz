@@ -1,11 +1,14 @@
+from datetime import datetime, timezone
 from decimal import Decimal
 from io import BytesIO
 import openpyxl
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
+from app.models.anomaly import Anomaly
 from app.models.invoice import Invoice
 from app.models.meter import Meter
 from app.models.user import User
+from app.services.anomaly import detect
 
 
 def import_buildings_from_excel(db: Session, file_bytes: bytes):
@@ -68,7 +71,7 @@ def import_buildings_from_excel(db: Session, file_bytes: bytes):
 
         if not meter:
             skipped_count += 1
-            errors.append(f"Satır {row_num}: Sayaç bulunamadı ({subscriber_val})")
+            errors.append({"row": row_num, "reason": f"Sayaç bulunamadı ({subscriber_val})"})
             continue
 
         existing = (
@@ -86,6 +89,14 @@ def import_buildings_from_excel(db: Session, file_bytes: bytes):
             else fallback_user_id
         )
 
+        prev_rows = (
+            db.query(Invoice.consumption_amount)
+            .filter(Invoice.meter_id == meter.meter_id, Invoice.billing_period < billing_period)
+            .order_by(Invoice.billing_period.asc())
+            .all()
+        )
+        history = [float(r[0]) for r in prev_rows if r[0] is not None]
+
         invoice = Invoice(
             meter_id=meter.meter_id,
             billing_period=billing_period,
@@ -95,6 +106,12 @@ def import_buildings_from_excel(db: Session, file_bytes: bytes):
             uploaded_by=uploaded_by,
         )
         db.add(invoice)
+        db.flush()
+
+        res = detect(float(invoice.consumption_amount), history)
+        if res.is_anomaly:
+            db.add(Anomaly(invoice_id=invoice.invoice_id, status="OPEN", created_at=datetime.now(timezone.utc)))
+
         inserted_count += 1
 
     db.commit()
