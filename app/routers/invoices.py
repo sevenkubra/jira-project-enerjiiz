@@ -1,6 +1,10 @@
 ﻿from typing import Annotated
 
+<<<<<<< HEAD
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+=======
+from fastapi import APIRouter, Depends, HTTPException, status
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -43,6 +47,7 @@ def create_manual_invoice(
                 detail="Bu sayaç ve dönem (YYYY-MM) için zaten fatura kaydı bulunuyor.",
             ) from exc
         raise
+<<<<<<< HEAD
 @router.post("/upload")
 async def upload_invoices(
     db: Annotated[Session, Depends(get_db)],
@@ -51,3 +56,5 @@ async def upload_invoices(
 ):
     """Excel veya CSV dosyası üzerinden toplu fatura yükler."""
     return invoice_service.upload_invoices_file(db=db, file=file)
+=======
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8

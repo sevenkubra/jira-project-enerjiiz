@@ -33,6 +33,9 @@ def create_manual_invoice(db: Session, data: InvoiceCreate, uploaded_by: int) ->
     db.commit()
     db.refresh(invoice)
     return invoice
+<<<<<<< HEAD
 def upload_invoices_file(db: Session, file):
     # Dosyayı okuma ve veritabanına kaydetme işlemlerinin yapıldığı kodlar buraya yazılır
     pass
+=======
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
