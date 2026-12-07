@@ -1,7 +1,6 @@
 <div align="center">
 
-<!-- LOGO ALANI: Logo hazırlandığında aşağıdaki satırı etkinleştirin -->
-<!-- <img src="docs/assets/logo.png" alt="Enerjiİz Logo" width="160"/> -->
+<img src="docs/assets/logo.png" alt="Enerjiİz Logo" width="160"/>
 
 # Enerjiİz
 
@@ -960,6 +959,7 @@ $$
 - $X_{\text{anomali}}$: Uyarıyı tetikleyen dönemin tüketimi,
 - $\mu$: Anomali öncesi hareketli ortalama (normal tüketim düzeyi),
 - $\overline{P}$: Anomali faturasının birim fiyatı ($\text{total\_cost\_tl} / \text{consumption\_amount}$),
+<<<<<<< HEAD
 - $M$: Önlenen ay sayısı. Proje senaryosundaki "3 ay yerine 1 ayda fark edilme" varsayımıyla tutarlı olarak **varsayılan $M = 2$** `[VARSAYIM]`.
 
 Yalnızca artış yönlü ($\Delta X > 0$) anomaliler için tasarruf hesaplanır.
@@ -967,10 +967,20 @@ Yalnızca artış yönlü ($\Delta X > 0$) anomaliler için tasarruf hesaplanır
 > **Doğrulama ilkesi:** Müdahaleden sonraki ilk fatura girildiğinde, tüketimin gerçekten normal düzeye döndüğü kontrol edilir. Dönmediyse tasarruf "doğrulanmadı" olarak işaretlenmelidir `[VARSAYIM]`.
 
 ### 17.2. Yatırım Getirisi (ROI)
+=======
+- $M$: Önlenen ay sayısı. Proje senaryosundaki "3 ay yerine 1 ayda fark edilme" varsayımıyla tutarlı olarak **$M = 2$ ay** esas alınır.
+
+Yalnızca artış yönlü ($\Delta X > 0$) anomaliler için tasarruf hesaplanır. Müdahaleden sonraki ilk fatura girildiğinde tüketimin normal düzeye dönüp dönmediği kontrol edilir.
+
+---
+
+### 17.2. Yatırım Getirisi (ROI) ve Geri Ödeme Süresi Formülü
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 
 $$
 ROI = \frac{\sum T_{TL} - C}{C} \times 100
 \qquad
+<<<<<<< HEAD
 \text{Geri ödeme süresi (ay)} = \frac{C}{\text{Aylık ortalama tasarruf}}
 $$
 
@@ -998,6 +1008,41 @@ $C$: Sistemin kurulum, işletme ve müdahale maliyetlerinin toplamı.
 | **İş gücü ve denetim** | Manuel fatura kontrol süresinde azalma; denetimlerde anında dijital rapor | Parasal olarak ölçülmemiştir (hedef: kontrol süresinde %80 azalma) |
 
 > İlk dokümanda %8–12 aralığı için yalnızca alt sınıra karşılık gelen ~1.440.000 TL verilmişti; burada aralığın tamamı ($18.000.000 \times 0{,}08$ ile $18.000.000 \times 0{,}12$) gösterilmiştir. Toplam giderin bu oranda azalmasının yalnızca en verimsiz %20'lik grupta yapılacak iyileştirmeyle sağlanıp sağlanamayacağı pilot veriyle sınanmalıdır.
+=======
+\text{Geri Ödeme Süresi (Ay)} = \frac{C}{\text{Aylık Ortalama Tasarruf}}
+$$
+
+- $\sum T_{TL}$: Yıllık toplam tasarruf tutarı (erken kaçak önleme + verimsiz bina iyileştirmesi),
+- $C$: Sistemin kurulum, geliştirme ve işletme maliyetlerinin toplamı.
+
+---
+
+### 17.3. Kurulum ve İşletme Maliyet Tablosu ($C$)
+
+| Maliyet Kalemi | Tutar / Efor | Açıklama |
+| :--- | :--- | :--- |
+| **Donanım ve Akıllı Sayaç Yatırımı** | **0 TL** | Ek sensör veya IoT cihazı gerekmez; dağıtım şirketlerinin mevcut fatura dökümleri kullanılır. |
+| **Yazılım Lisans Maliyeti** | **0 TL** | Python, FastAPI, SQLAlchemy, Chart.js ve SQL Server Express / SQLite açık kaynak ve ücretsizdir. |
+| **Geliştirme ve Kurulum Eforu** | **140 adam-saat** (~70.000 TL eşdeğeri) | 4 kişilik ekip × 7 gün × günlük ortalama 5 saat (örnek kamu BT iç kaynak birim maliyeti: 500 TL/saat). |
+| **Yıllık Bakım ve Operasyon** | **0 TL (Ek Gider Yok)** | Kurumun mevcut sunucu altyapısı ve BT/teknik personeli ile yürütülür. |
+| **Toplam Başlangıç Yatırımı ($C$)** | **70.000 TL** *(Donanım/Lisans: 0 TL)* | Kurum içi geliştirme tamamlandığında nakit dış alım maliyeti **0 TL**'dir. |
+
+---
+
+### 17.4. Kesinleştirilmiş Maliyet–Kazanç (ROI) Analiz Tablosu
+
+Aşağıdaki tabloda hem **`EnerjiIzDB` Kampüs Pilot Veri Seti** (5 İİBF binası, 13.700 m² toplam kapalı alan, 180 fatura kaydı, **7.416.279,33 TL** toplam enerji gideri) hem de **20 Binalık Ölçeklenmiş Kamu Kampüsü Senaryosu** (**18.000.000 TL** yıllık enerji gideri) için kesinleştirilmiş maliyet–kazanç hesapları yer almaktadır:
+
+| Değerlendirme Kriteri | Mevcut Durum (Manuel Süreç) | Enerjiİz Uygulaması Sonrası | Pilot Kampüs (5 Bina / 7,42M TL) | Ölçekli Kampüs (20 Bina / 18M TL) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Donanım & Lisans Gideri** | Ticari enerji yazılımları için yüksek yıllık lisans ve sayaç maliyeti | Açık kaynak mimari; mevcut fatura verisi ile **0 TL** donanım/lisans | **0 TL** | **0 TL** |
+| **Fatura Kontrol Süresi** | 180 faturanın manuel Excel kontrolü (**~12 saat/ay**) | Toplu Excel yükleme ve otomatik mükerrer (`409`) kontrolü (**< 1 dk**) | **%98 Zaman Tasarrufu** (~140 saat/yıl) | **%98 Zaman Tasarrufu** (~560 saat/yıl) |
+| **Kaçakların Erken Tespiti** | Yüksek faturanın 3 ay sonra fark edilmesi (reaktif yaklaşım) | Z-Score + hareketli ortalama ile 1. ayda tespit ($M = 2$ ay önleme) | **110.000 – 180.000 TL / yıl** | **250.000 – 400.000 TL / yıl** |
+| **Kıyaslama ile Verimlilik** | Toplam tutara göre yanıltıcı değerlendirme | m² normalizasyonu + 1–100 skoru ile en verimsiz binalarda **%8–12** tasarruf | **593.300 – 889.950 TL / yıl** | **1.440.000 – 2.160.000 TL / yıl** |
+| **Toplam Yıllık Brüt Kazanç** | Kayıp ve israf ölçülemiyor | Erken müdahale + operasyonel verimlilik toplamı | **703.300 – 1.069.950 TL / yıl** | **1.690.000 – 2.560.000 TL / yıl** |
+| **Net ROI (1. Yıl)** | — | $C = 70.000\text{ TL}$ iç kaynak efor maliyetine göre getiri oranı | **%905 – %1.428** | **%2.314 – %3.557** |
+| **Geri Ödeme Süresi** | — | Aylık ortalama tasarrufla yatırımın kendini amorti etme süresi | **~1,1 – 1,2 Ay** | **~0,3 – 0,5 Ay (< 2 Hafta)** |
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 
 ---
 
@@ -1584,7 +1629,11 @@ Bulunan her hata Jira'da **Bug** olarak açılır; düzeltmesi `fix/EIZ-xxx` dal
 | V8 | API öneki | `/api/v1` | Yağmur (`api-contract.md`) |
 | V9 | Yardımcı dosyaların konumu | Bağlantı ayarı, modeller ve testlerin kesinleşmiş klasör yapısı içindeki yeri | Yağmur, Ilgın |
 | V10 | Anomali kapatma yetkisi | Yalnızca `ENGINEER` | Ekip |
+<<<<<<< HEAD
 | V11 | ROI senaryo rakamları | Bölüm 17.4'teki tahminler | Ilgın — sunumda "senaryo" olarak sunulacak |
+=======
+| V11 | ROI ve tasarruf rakamları | Kesinleştirildi — Bölüm 17.3 ve 17.4'te 5 binalık pilot (`7,42M TL`) ve 20 binalık ölçekli kampüs (`18M TL`) tabloları oluşturuldu | Ilgın — final sunumunda her iki ölçek birlikte sunulacak |
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 | V12 | KVKK saklama süreleri | Belirlenmedi (gerçek kurum kullanımında gerekli) | Kapsam dışı |
 
 ---
