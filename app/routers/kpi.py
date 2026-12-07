@@ -6,7 +6,11 @@ from app.routers.auth import get_current_user
 from app.schemas.kpi import BuildingKpiItem, KpiOverviewResponse, ResourceKpiItem
 from app.services import kpi_service
 
+<<<<<<< HEAD
+router = APIRouter(prefix="/api/v1/kpi", tags=["KPIs"])
+=======
 router = APIRouter(prefix="/kpis", tags=["KPIs"])
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 
 
 @router.get("/overview", response_model=KpiOverviewResponse)

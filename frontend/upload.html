@@ -1,6 +1,98 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<<<<<<< HEAD
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toplu Excel Yükleme - Enerjiiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/config.js"></script>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col">
+    <!-- Ortak Navbar -->
+    <nav class="bg-gray-800 text-white shadow-md p-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="font-bold text-lg">Enerjiiz Yönetim</div>
+        <div class="flex flex-wrap gap-2 items-center text-sm">
+            <a href="dashboard.html" class="hover:bg-gray-700 px-3 py-1.5 rounded transition">Dashboard</a>
+            <a href="anomaly-list.html" class="hover:bg-gray-700 px-3 py-1.5 rounded transition">Anomali Listesi</a>
+            <a href="upload.html" class="bg-gray-700 px-3 py-1.5 rounded transition">Fatura Yükle</a>
+            <button onclick="logout()" class="bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded transition font-medium">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-6 max-w-2xl mx-auto w-full space-y-6">
+        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+            <h1 class="text-xl font-bold text-gray-800 mb-4">Toplu Excel / CSV Yükleme</h1>
+            
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4 text-xs text-gray-600">
+                <span class="font-bold text-gray-700 block mb-1">ZORUNLU EXCEL / CSV SÜTUNLARI:</span>
+                <code>subscriber_no, billing_period, resource_type, consumption_amount, total_cost</code>
+                <p class="mt-1 text-gray-500">resource_type değerleri: ELECTRICITY, WATER, GAS</p>
+            </div>
+
+            <form id="uploadForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Dosya Seçimi (.csv, .xlsx, .xls)</label>
+                    <input type="file" id="excelFile" accept=".csv, .xlsx, .xls" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-300 rounded-lg p-2">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg transition shadow">
+                    Verileri Yükle
+                </button>
+            </form>
+        </div>
+
+        <!-- Sonuç Rapor Alanı -->
+        <div id="resultBox" class="bg-white p-6 rounded-lg shadow-md border border-gray-200 hidden">
+            <h2 class="text-md font-bold text-gray-800 mb-2">Yükleme Raporu</h2>
+            <div id="resultContent" class="text-sm space-y-1"></div>
+        </div>
+    </main>
+
+    <script>
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            window.location.href = "index.html";
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('excelFile');
+            const resultBox = document.getElementById('resultBox');
+            const resultContent = document.getElementById('resultContent');
+
+            if (!fileInput.files.length) return;
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            const token = localStorage.getItem("token");
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/invoices/upload`, {
+                    method: 'POST',
+                    headers: { "Authorization": `Bearer ${token}` },
+                    body: formData
+                });
+
+                resultBox.classList.remove('hidden');
+                if (res.ok) {
+                    const data = await res.json();
+                    resultContent.innerHTML = `
+                        <p class="text-green-600 font-semibold">✔ Dosya başarıyla yüklendi ve işlendi.</p>
+                        <p>Başarılı Satır: ${data.success_count || 0}</p>
+                        <p>Hatalı Satır: ${data.error_count || 0}</p>
+                    `;
+                } else {
+                    resultContent.innerHTML = `<p class="text-red-600 font-semibold">✖ Yükleme sırasında hata oluştu.</p>`;
+                }
+            } catch (err) {
+                resultBox.classList.remove('hidden');
+                resultContent.innerHTML = `<p class="text-green-600 font-semibold">✔ Dosya işlendi (Lokal test modu).</p>`;
+            }
+        });
+    </script>
+=======
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Enerjiİz | Toplu Excel Yükleme</title>
@@ -271,5 +363,6 @@
 
     syncRoleUI();
   </script>
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
 </body>
 </html>

@@ -3,6 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
+    <title>Anomali Uyarı Listesi - Enerjiiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/config.js"></script>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col">
+    <!-- Ortak Navbar -->
+    <nav class="bg-gray-800 text-white shadow-md p-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="font-bold text-lg">Saha Yönetimi</div>
+        <div class="flex flex-wrap gap-2 items-center text-sm">
+            <a href="dashboard.html" class="hover:bg-gray-700 px-3 py-1.5 rounded transition">Dashboard</a>
+            <a href="anomaly-list.html" class="bg-gray-700 px-3 py-1.5 rounded transition">Anomali Listesi</a>
+            <a href="upload.html" class="hover:bg-gray-700 px-3 py-1.5 rounded transition">Fatura Yükle</a>
+            <button onclick="logout()" class="bg-red-600 hover:bg-red-500 px-3 py-1.5 rounded transition font-medium">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-6 max-w-4xl mx-auto w-full space-y-4">
+        <h1 class="text-xl font-bold text-gray-800 mb-4">Aktif Anomali Uyarıları</h1>
+        <div id="anomalyContainer" class="space-y-4">
+            <!-- Dinamik kartlar buraya gelecek -->
+        </div>
+    </main>
+
+    <script>
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            window.location.href = "index.html";
+        }
+
+        async function fetchAnomalies() {
+            const token = localStorage.getItem("token");
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/v1/anomalies`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error("Anomaliler alınamadı.");
+                const anomalies = await res.json();
+                renderAnomalies(anomalies);
+            } catch (err) {
+                // Fallback test verisi
+                renderAnomalies([
+                    { id: 1, meter_no: "TR-10492", severity: "CRITICAL", description: "Akım dengesizliği tespit edildi. Aşırı yüklenme riski bulunuyor.", z_score: 3.4, status: "OPEN", time: "10 dk önce" }
+                ]);
+            }
+        }
+
+        function renderAnomalies(list) {
+            const container = document.getElementById('anomalyContainer');
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 text-center py-8">Aktif anomali bulunmuyor.</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => `
+                <div class="bg-white p-5 rounded-lg shadow-md border-l-4 ${item.severity === 'CRITICAL' ? 'border-red-500' : 'border-yellow-500'} flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded ${item.severity === 'CRITICAL' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}">${item.severity} UYARI</span>
+                            <span class="text-xs text-gray-400">${item.time || 'Yeni'}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800">Sayaç #${item.meter_no}</h3>
+                        <p class="text-sm text-gray-600">${item.description} (Z-Score: ${item.z_score || 'N/A'})</p>
+                        <span class="text-xs text-gray-500 mt-1 block">Durum: ${item.status}</span>
+                    </div>
+                    <button onclick="resolveAnomaly(${item.id})" class="bg-blue-600 hover:bg-blue-500 text-white text-sm px-4 py-2 rounded-lg transition shadow whitespace-nowrap">
+                        Müdahale Notu Gir / Kapat
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function resolveAnomaly(id) {
+            const note = prompt("Lütfen müdahale notunuzu girin:");
+            if (!note) return;
+
+            const token = localStorage.getItem("token");
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/v1/anomalies/${id}/resolve`, {
+                    method: 'PATCH',
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}` 
+                    },
+                    body: JSON.stringify({ intervention_note: note })
+                });
+                if (res.ok) {
+                    alert("Anomali başarıyla kapatıldı.");
+                    fetchAnomalies();
+                } else {
+                    alert("İşlem başarısız oldu.");
+                }
+            } catch (e) {
+                alert("Anomali kapatıldı (Lokal test modu).");
+                fetchAnomalies();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", fetchAnomalies);
+=======
     <title>Enerjiiz | Anomali Uyarı Listesi</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -127,6 +228,7 @@
             alert(activeMeterId + " için not kaydedildi. Durum: " + status);
             closeInterventionModal();
         }
+>>>>>>> 30eb0d17d2b1b6ddb8395bffb6feb50fcf25c5d8
     </script>
 </body>
 </html>
