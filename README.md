@@ -1,7 +1,6 @@
 <div align="center">
 
-<!-- LOGO ALANI: Logo hazırlandığında aşağıdaki satırı etkinleştirin -->
-<!-- <img src="docs/assets/logo.png" alt="Enerjiİz Logo" width="160"/> -->
+<img src="docs/assets/logo.png" alt="Enerjiİz Logo" width="160"/>
 
 # Enerjiİz
 
