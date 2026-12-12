@@ -9,6 +9,7 @@ from app.models.invoice import Invoice
 from app.models.meter import Meter
 from app.models.user import User
 from app.services.anomaly import detect
+from app.services.benchmark_service import recalculate_efficiency_scores
 
 
 def import_buildings_from_excel(db: Session, file_bytes: bytes):
@@ -115,6 +116,9 @@ def import_buildings_from_excel(db: Session, file_bytes: bytes):
         inserted_count += 1
 
     db.commit()
+    if inserted_count:
+        # Yeni faturalar bina verimlilik puanlarını (1–100) değiştirir.
+        recalculate_efficiency_scores(db)
     return {
         "inserted_count": inserted_count,
         "skipped_count": skipped_count,

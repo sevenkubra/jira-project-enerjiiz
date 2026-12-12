@@ -1387,8 +1387,10 @@ pip install -r requirements.txt
 # 2. Ortam değişkenleri (demo değerleri hazırdır)
 cp .env.example .env              # Windows: copy .env.example .env
 
-# 3. Demo verisini yükle (12 bina, 36 sayaç, 12 aylık fatura, anomaliler, puanlar)
+# 3. Demo hesaplarını, 12 binayı ve 36 sayacı oluştur (fatura eklemez)
 python -m scripts.seed_demo
+#    Prova için faturaları da yüklemek isterseniz:
+#    python -m scripts.seed_demo --with-invoices
 
 # 4. API'yi başlat (ana klasörde)
 uvicorn main:app --reload         # http://127.0.0.1:8000/docs
@@ -1404,7 +1406,15 @@ python -m http.server 5500        # http://127.0.0.1:5500/index.html
 | ENGINEER | `muhendis@enerjiiz.com` | `Muhendis1234!` | Anomali Listesi |
 | EXECUTIVE | `yonetici@enerjiiz.com` | `Yonetici1234!` | Dashboard |
 
-`python -m scripts.seed_demo` her çalıştırıldığında bina, sayaç, fatura ve anomali kayıtlarını silip aynı demo verisini yeniden yükler; demo hesaplarının şifrelerini de yukarıdaki değerlere sıfırlar. Sunumdan önce veriyi temiz başlatmak için tekrar çalıştırılabilir.
+**Demo akışı:** ADMIN ile giriş yapıp Fatura Yükle ekranından `data/seed.xlsx` dosyasını yükleyin. 432 fatura eklenir, anomali analizi çalışır ve bina puanları (1–100) hesaplanır. Dosyada 3 senaryo vardır (hepsi 2026-11 döneminde):
+
+| Sayaç | Bina | Senaryo |
+|-------|------|---------|
+| `SU-107` | Merkez Kütüphane | Gizli su kaçağı (+%60) |
+| `ELK-109` | Merkez Yemekhane | Mesai dışı klima (+%18) |
+| `SU-105` | İİBF Dekanlık ve İdari Birimler | Arızalı sayaç (−%70) |
+
+`python -m scripts.seed_demo` her çalıştırıldığında bina, sayaç, fatura ve anomali kayıtlarını silip baştan kurar; demo hesaplarının şifrelerini de yukarıdaki değerlere sıfırlar. Sunumdan önce veriyi temizlemek için tekrar çalıştırılabilir. Excel dosyası `python generate_seed_xlsx.py` ile yeniden üretilir.
 
 ### 24.1. Ön Gereksinimler
 
