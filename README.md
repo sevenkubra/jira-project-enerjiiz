@@ -1374,6 +1374,38 @@ Kök dizindeki `AGENTS.md`, dört ekip üyesinin ve kullanılan tüm yapay zekâ
 > [!NOTE]
 > Proje geliştirme aşamasındadır. Aşağıdaki adımlar **hedeflenen** kurulum sürecini tanımlar ve kod tabanı oluştukça güncellenmelidir. Depo adresi yer tutucudur.
 
+### 24.0. Hızlı Demo Kurulumu (SQLite, 5 dakika)
+
+Sunum ve yerel deneme için MS SQL kurmaya gerek yoktur; uygulama proje klasöründeki `enerji.db` (SQLite) dosyasıyla çalışır.
+
+```bash
+# 1. Sanal ortam ve bağımlılıklar
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+
+# 2. Ortam değişkenleri (demo değerleri hazırdır)
+cp .env.example .env              # Windows: copy .env.example .env
+
+# 3. Demo verisini yükle (12 bina, 36 sayaç, 12 aylık fatura, anomaliler, puanlar)
+python -m scripts.seed_demo
+
+# 4. API'yi başlat (ana klasörde)
+uvicorn main:app --reload         # http://127.0.0.1:8000/docs
+
+# 5. Ayrı bir terminalde arayüzü başlat
+cd frontend
+python -m http.server 5500        # http://127.0.0.1:5500/index.html
+```
+
+| Rol | E-posta | Şifre | Giriş sonrası açılan ekran |
+|-----|---------|-------|----------------------------|
+| ADMIN | `admin@enerjiiz.com` | `Admin1234!` | Fatura Yükle |
+| ENGINEER | `muhendis@enerjiiz.com` | `Muhendis1234!` | Anomali Listesi |
+| EXECUTIVE | `yonetici@enerjiiz.com` | `Yonetici1234!` | Dashboard |
+
+`python -m scripts.seed_demo` her çalıştırıldığında bina, sayaç, fatura ve anomali kayıtlarını silip aynı demo verisini yeniden yükler; demo hesaplarının şifrelerini de yukarıdaki değerlere sıfırlar. Sunumdan önce veriyi temiz başlatmak için tekrar çalıştırılabilir.
+
 ### 24.1. Ön Gereksinimler
 
 | Bileşen | Sürüm / Not |

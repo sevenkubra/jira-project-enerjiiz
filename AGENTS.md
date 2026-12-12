@@ -18,8 +18,12 @@ venv\Scripts\activate         # Windows
 # Bağımlılıkları yükleme
 pip install -r requirements.txt
 
-# FastAPI geliştirme sunucusunu başlatma
-uvicorn app.main:app --reload
+# Ortam değişkenleri ve demo verisi (SQLite: enerji.db)
+cp .env.example .env
+python -m scripts.seed_demo
+
+# FastAPI geliştirme sunucusunu başlatma (main.py ana klasörde)
+uvicorn main:app --reload
 ```
 * **Swagger API Dokümantasyonu:** `http://127.0.0.1:8000/docs`
 * **Veritabanı Kurulumu:** MS SQL üzerinde `database/schema.sql` dosyası çalıştırılır.
